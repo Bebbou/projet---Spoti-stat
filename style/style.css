@@ -1,0 +1,13 @@
+.chart-container {
+  min-height: 380px;
+  position: relative;
+}
+.card-body {
+  min-height: 420px;  
+}
+body {
+  background: #f8f9fa;
+}
+.card {
+  border: none;
+}
