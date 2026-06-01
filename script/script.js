@@ -145,3 +145,66 @@ function musicDashboard() {
     },
   };
 }
+let songs = [];
+
+async function loadSongs() {
+    const response = await fetch("/data/data.json");
+    const albums = await response.json();
+
+    songs = [];
+
+    albums.forEach(item => {
+        item.album.tracks.forEach(track => {
+            songs.push({
+                titre: track.name,
+                artiste: track.artists.map(a => a.name).join(", "),
+                album: item.album.name,
+                spotify: track.external_urls.spotify
+            });
+        });
+    });
+
+    displaySongs(songs);
+}
+function displaySongs(data) {
+    const tbody = document.getElementById('YIPPETABLEAU');
+
+    tbody.innerHTML = data.map(song => `
+        <tr>
+            <td>${song.titre}</td>
+            <td>${song.artiste}</td>
+            <td>${song.album}</td>
+            <td class="text-end">
+                <button
+                    class="btn btn-primary btn-sm"
+                    onclick="showDetails('${song.titre}')">
+                    ⓘ Détails
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function showDetails(title) {
+    const song = songs.find(s => s.titre === title);
+
+    alert(`
+Titre : ${song.titre}
+Artiste : ${song.artiste}
+Album : ${song.album}
+    `);
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+
+    const filtered = songs.filter(song =>
+        song.titre.toLowerCase().includes(search) ||
+        song.artiste.toLowerCase().includes(search) ||
+        song.album.toLowerCase().includes(search)
+    );
+
+    displaySongs(filtered);
+});
+
+loadSongs();
