@@ -3,10 +3,66 @@ function musicDashboard() {
   return {
     data: [],
 
-    async init() {
-      await this.loadData();
-      this.renderArtistsChart();
-      this.renderGenresChart();
+
+    
+async init() {
+      const reponse = await fetch('data/data.json');
+      const brut    = await reponse.json();
+
+      this.liste = brut.map(track => {
+        const genresArtistes = track.artists.flatMap(a => a.genres ?? []);
+        const genresAlbum    = track.album.genres ?? [];
+        const genres         = genresArtistes.length ? genresArtistes : genresAlbum;
+
+        return {
+          id:          track.id,
+          titre:       track.name,
+          artiste:     track.artists.map(a => a.name).join(', '),
+          album:       track.album.name,
+          albumDate:   track.album.release_date ?? '',
+          albumTracks: track.album.total_tracks ?? '',
+          pochette:    track.album.images?.[0]?.url ?? '',
+          genres,
+          duree:       track.duration_ms ?? 0,
+          popularite:  track.popularity ?? 0,
+          previewUrl:  track.preview_url ?? '',
+          numPiste:    track.track_number ?? '',
+          explicit:    track.explicit ?? false,
+          spotifyUrl:  track.external_urls?.spotify ?? '',
+          artistes:    track.artists.map(a => ({
+            nom:        a.name,
+            popularite: a.popularity ?? 0,
+            followers:  a.followers?.total ?? 0,
+            image:      a.images?.[0]?.url ?? ''
+          }))
+        };
+      });
+
+      const albumsMap = {};
+      for (const track of brut) {
+        const alb = track.album;
+        if (!albumsMap[alb.id]) {
+          albumsMap[alb.id] = {
+            id:          alb.id,
+            nom:         alb.name,
+            artiste:     track.artists.map(a => a.name).join(', '),
+            date:        alb.release_date ?? '',
+            totalTracks: alb.total_tracks ?? 0,
+            pochette:    alb.images?.[0]?.url ?? '',
+            popularite:  track.popularity ?? 0
+          };
+        } else {
+          albumsMap[alb.id].popularite = Math.max(albumsMap[alb.id].popularite, track.popularity ?? 0);
+        }
+      }
+      this.albums = Object.values(albumsMap)
+        .sort((a, b) => b.popularite - a.popularite)
+        .slice(0, 12);
+
+      this.$nextTick(() => {
+        creerGraphiqueArtistes(this.liste);
+        creerGraphiqueGenres(this.liste);
+      });
     },
 
     async loadData() {
