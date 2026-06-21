@@ -73,7 +73,10 @@
               <td x-text="track.artist"></td>
               <td x-text="track.album"></td>
               <td class="text-end">
-                <button type="button" @click="openTrackDetails(track)" class="btn btn-primary btn-sm">ⓘ Détails</button>
+                <button type="button" @click="openTrackDetails(track)" class="btn btn-primary btn-sm d-flex flex-column align-items-center px-3">
+                  <span style="font-size:1.1em;">ⓘ</span>
+                  <span>Détails</span>
+                </button>
               </td>
             </tr>
           </template>
